@@ -1,7 +1,7 @@
 import Elliptope.Energy
 
 /-!
-# Theorem 1 in the paper's original coordinates
+# Kuramoto–Elliptope Theorem (Theorem 1) in edge coordinates
 
 Every variable in the rounding iteration has one real entry per undirected
 edge. The objective is the ordinary dot product. Each undirected edge
@@ -84,8 +84,9 @@ theorem edge_disjoint (hA : DenseGraph A) (ht : StrictMinimum A θ) (hn : ¬ Sam
   have e := (edgeVector_bijOn hA).injOn (family_feasible hz) (family_feasible hy) he
   exact hn (orbit_of_shared_point hA ((strictMinimum_iff hA.simpleOn).mp ht) hy (e ▸ hz))
 
-/-- Theorem 1 with one coordinate per undirected edge. The order on vertex
-labels is used only to select one orientation of each edge. -/
+/-- The Kuramoto–Elliptope Theorem (Theorem 1) with one coordinate per
+undirected edge. The order on vertex labels selects one orientation of each
+edge. The theorem is also available as `Elliptope.kuramoto_elliptope`. -/
 theorem theorem1_edges (hA : DenseGraph A) :
     (∀ x, Attracts (edgeElliptope A) dotProduct x →
       ∃ C ∈ Corr I, edgeVector A C = x ∧ (Matrix.of C).rank ≤ 2 ∧
@@ -102,5 +103,8 @@ theorem theorem1_edges (hA : DenseGraph A) :
     (strictMinimum_iff hA.simpleOn).mpr (strict_phase.mpr (sync_strict hA)), synchronized_edges⟩
   intro θ φ he
   rw [edgeFamily_image, edgeFamily_image, family_eq A he]
+
+/-- The Kuramoto–Elliptope Theorem in the paper's original edge coordinates. -/
+alias kuramoto_elliptope := theorem1_edges
 
 end Elliptope

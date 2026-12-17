@@ -8,6 +8,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 ROOT = Path(__file__).resolve().parents[1]
+THEOREM_NAME = "The Kuramoto–Elliptope Theorem"
+REPOSITORY = "https://github.com/HRK44/kuramoto-elliptope"
 FONTS = Path("/usr/share/fonts/truetype")
 FACES = {
     "sans": ("artifacts/lato/Lato_400Regular", "lato/Lato-Regular"),

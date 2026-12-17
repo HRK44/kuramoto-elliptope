@@ -1,10 +1,11 @@
 """Seven-page research note with the classification theorem."""
 
-from layout import Layout, L, R, slate, teal
+from layout import Layout, L, R, slate, teal, span
+from publication import THEOREM_NAME, REPOSITORY
 
 doc = Layout(
     "paper/Graph_Elliptope_Theorem.pdf",
-    "Attracting fixed points on dense graph elliptopes",
+    THEOREM_NAME,
     "Research note prepared with OpenAI",
     pages=7,
     # Page-specific changes to font size, line spacing and paragraph spacing.
@@ -21,8 +22,8 @@ begin, end, ref = doc.begin, doc.end, doc.ref
 p, sub, math, gap = doc.paragraph, doc.sub, doc.math, doc.gap
 line, rect, txt = doc.line, doc.rect, doc.txt
 
-begin(1,'THEOREM AND COROLLARY','Attracting fixed points on dense graph elliptopes',24.9)
-p('We classify the attracting fixed points of a correlation rounding algorithm using strict minima of the Kuramoto energy. This gives a sharp degree threshold for excluding fractional attractors.',n=11.85,lead=15.9,after=6)
+begin(1,'THEOREM AND COROLLARY',THEOREM_NAME,30)
+p('Strict local minima of the Kuramoto energy classify the attracting fixed points of correlation rounding on dense graphs. The same degree threshold governs both problems.',n=11.85,lead=15.9,after=6)
 
 sub('Setup')
 p('Let G = (V, E) be a finite simple graph with n ≥ 2 labeled vertices and minimum degree δ. Its elliptope K consists of the edge entries of all real correlation matrices [1]. Starting at x in K, iterate by choosing any maximizer in T(x), where')
@@ -34,7 +35,8 @@ top=doc.y
 rect(L,doc.y,R-L,161)
 rect(L,doc.y,3,161,teal)
 gap(10)
-txt(L+15,doc.y+10,'Theorem 1     ·     Classification of attracting fixed points','bold',13.6,teal)
+txt(L+15,doc.y+10,'Theorem 1     ·     Kuramoto–Elliptope Theorem','bold',13.6,teal)
+txt(R-15,doc.y+10,'VERIFIED IN LEAN 4','bold',9.4,teal,1)
 gap(23)
 p('Suppose (δ + 1)/n ≥ 11/16. Every attracting fixed point has a unique correlation matrix completion of rank at most two. The attracting fixed points are precisely',n=11.38,lead=15.2,x=L+15,width=R-L-31,after=5)
 math(r'x_{ij}=s_i s_j\cos\left(\frac{\theta_i-\theta_j}{2}\right),\qquad \{i,j\}\in E,\quad s_i\in\{-1,1\},',15.7,after=7)
@@ -47,7 +49,12 @@ math(r'\sup_{G\ {\rm with\ a\ noncut\ attractor}}\frac{\delta(G)}{|V|-1}=\mu_* =
 p('Page 6 gives the exact value. The conclusion concerns local attraction only.',n=11.3,lead=15)
 line(L,doc.y+2,R,doc.y+2)
 gap(11)
-p('Research note for independent review. The argument for Theorem 1 is independent of the circle threshold. The numerical corollary invokes two preprints whose computational certificates have not been rerun for this note.',n=10.45,lead=14.1,co=slate)
+p('Lean 4 verifies Theorem 1. Only Corollary 2 assumes the two circle results in [5, 6].',n=10.45,lead=14.1,co=slate,after=3)
+repo_label = 'Formal proof and verification instructions    ·    ' + REPOSITORY.removeprefix('https://')
+txt(L,doc.y+9,repo_label,'bold',10.45,teal)
+baseline = doc.height - doc.y
+doc.canvas.linkURL(REPOSITORY, (L,baseline-13,L+span(repo_label,'bold',10.45),baseline+1),thickness=0)
+gap(14)
 end()
 
 begin(2,'PROOF     /     THE ITERATION','Why a local maximum attracts')
@@ -137,7 +144,7 @@ end()
 
 begin(6,'PROOF     /     CLASSIFICATION','Counting the attracting fixed points')
 
-sub('10    Proof of Theorem 1',0)
+sub('10    Proof of the Kuramoto–Elliptope Theorem',0)
 p('Represent planar unit rows by angles αᵢ and put θᵢ = 2αᵢ modulo 2π. Then')
 math(r'F_2=|E|-\frac{1}{2}V_G(\theta),\qquad x_{ij}=\cos(\alpha_i-\alpha_j).',16)
 p('Doubling is locally invertible and commutes with reflection. Nearby common rotations of θ lift to common rotations of α by half the angle. A reflected orbit is either identical to the rotation orbit or compact and disjoint from it. Thus strict planar maxima correspond locally to strict phase minima modulo these symmetries.')
@@ -168,7 +175,7 @@ math(r'\Vert C_{ij}R_i-R_j\Vert_F^2=\Vert X_i-X_j\Vert_F^2=8\big(1-(q_i^\top q_j
 p('Indeed the relative rotation angle β gives squared distance 8 sin²(β/2), and |qᵢᵀqⱼ| = |cos(β/2)|. The quaternion cover is locally invertible. Thus minimizing the summed loss is equivalent locally to maximizing F₄. Above the threshold every local solution is exact up to one shared right rotation. This proof assumes noiseless data and the specified loss.')
 
 sub('What was already known')
-p('Eriksson [4, Open Problem 7.1] asked a broader question about real Grassmannians. This argument addresses the local-extremum threshold for lines, including the 3D director case. Higher-dimensional subspaces and convergence for arbitrary initial conditions are outside the claim. The graph-elliptope formulation and the rank argument here are proposed deductions and have not been peer reviewed.',n=11.15,lead=15)
+p('Eriksson [4, Open Problem 7.1] asked a broader question about real Grassmannians. This argument addresses the local-extremum threshold for lines, including the 3D director case. Higher-dimensional subspaces and convergence for arbitrary initial conditions are outside the claim. The Lean formalization uses a different proof of isolation in §1 and a direct perturbation estimate in §8. This note has not been peer reviewed.',n=11.15,lead=15)
 
 sub('Linked sources',pre=3,after=8)
 ref(1,'M. Laurent & A. Varvitsiotis, Computing the Grothendieck constant of some graph classes, §2.', 'https://optimization-online.org/wp-content/uploads/2011/06/3060.pdf')

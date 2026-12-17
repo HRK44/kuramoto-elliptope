@@ -3,7 +3,7 @@ import Elliptope.Connectivity
 import Elliptope.Synchrony
 
 /-!
-# Theorem 1. Classification of attracting fixed points
+# Kuramoto–Elliptope Theorem (Theorem 1) in masked matrix coordinates
 
 A phase configuration represents an orbit under the orthogonal group of the
 circle, with separate full turns allowed at each vertex. We use the actual
@@ -110,9 +110,10 @@ theorem cut_attracts (hA : DenseGraph A) (hx : IsCut A x) :
     Attracts (elliptope A) score x :=
   attracts_of_family hA (strict_phase.mpr (sync_strict hA)) (synchronized_family.mpr hx)
 
-/-- Theorem 1, including uniqueness among all completions, the rank bound,
-the two directions of the classification, the exact count, disjointness
-for different orbits and the identification of the synchronized orbit. -/
+/-- The Kuramoto–Elliptope Theorem (Theorem 1) for masked matrices. It gives
+uniqueness among all completions, the rank bound, both directions of the
+classification, the exact count, disjointness for different orbits and the
+identification of the synchronized orbit. -/
 theorem theorem1 (hA : DenseGraph A) :
     (∀ x, Attracts (elliptope A) score x →
       ∃ C ∈ Corr I, mask A C = x ∧ (Matrix.of C).rank ≤ 2 ∧

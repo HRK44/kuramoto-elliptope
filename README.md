@@ -1,14 +1,14 @@
-# From Kuramoto oscillators to correlation matrices
+# The Kuramoto–Elliptope Theorem
 
 Why would the number **0.692907706369586…** also appear in an algorithm that rounds incomplete correlation matrices?
 
-On a sufficiently dense graph, each strict local minimum of the Kuramoto energy gives exactly $2^{n-1}$ attracting fixed points of a correlation rounding algorithm. The correspondence works in both directions. This transfers a sharp minimum-degree threshold from one problem to the other.
+On a sufficiently dense graph, each strict local minimum of the Kuramoto energy, up to rotation and reflection, gives exactly $2^{n-1}$ attracting fixed points of a correlation rounding algorithm. The correspondence works in both directions. This transfers a sharp minimum-degree threshold from one problem to the other.
 
 **[Read the seven-page proof](paper/Graph_Elliptope_Theorem.pdf)** · **[Theorem 1 in Lean](Elliptope/EdgeClassification.lean)** · [Verify the proof](#verify-the-proof) · [Shareable figure](figures/Threshold_Tweet.png)
 
 > **Verification status.** Lean 4 checks all of Theorem 1, including the analytical arguments, with no additional axioms. [Corollary 2](Elliptope/Threshold.lean) is conditional on the two circle results cited in the paper. Lean checks the deduction from those hypotheses and certifies the [36 digits of the algebraic constant](Elliptope/Constant.lean). The external circle proofs are outside this build.
 
-![The same minimum-degree threshold enforces synchrony and leaves only plus or minus one correlations at attracting fixed points.](figures/Threshold_Tweet.png)
+![The Kuramoto–Elliptope Theorem links phase minima to attracting correlations through a half-angle formula. With the two circle bounds, the sharp degree threshold is 0.692907706369586…](figures/Threshold_Tweet.png)
 
 ## The rounding problem
 
@@ -26,7 +26,7 @@ $$
 
 A fixed point **attracts** if every sufficiently close feasible start converges to it for every way of resolving ties. A **cut** is a vector with entries $s_i s_j$ for signs $s_i\in\{-1,1\}$. Felzenszwalb, Klivans and Paul proved that exactly the cuts attract on complete graphs. What happens when some pairs are missing?
 
-## Theorem 1 · Classification
+## Theorem 1 · Classification of attracting fixed points
 
 Write $\delta$ for the minimum degree. If $(\delta+1)/n\ge 11/16$, every attracting fixed point has a **unique correlation matrix completion of rank at most two**. All such points are given by
 
@@ -78,6 +78,15 @@ make verify
 The replay starts with the pinned external dependencies, then checks the project declarations in a fresh Lean environment. It includes private proofs and generated lemmas. Lean skips two compiler-generated runtime implementations for sign encoding, `bits._unsafe_rec` and `pack._unsafe_rec`. Their logical definitions and proofs are checked.
 
 ### Where to start reading
+
+The named theorem is [`Elliptope.kuramoto_elliptope`](Elliptope/EdgeClassification.lean). It has the same statement as `Elliptope.theorem1_edges`. To inspect it in Lean after building, use
+
+```lean
+import Elliptope
+
+#check Elliptope.kuramoto_elliptope
+#print axioms Elliptope.kuramoto_elliptope
+```
 
 | Claim | Lean source |
 | --- | --- |

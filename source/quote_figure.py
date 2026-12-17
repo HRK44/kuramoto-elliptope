@@ -1,4 +1,4 @@
-"""Vector threshold illustration and its 1800 × 1476 PNG export."""
+"""Vector threshold illustration and its 1800 × 1600 PNG export."""
 
 from math import cos, pi, sin
 
@@ -6,13 +6,13 @@ import pymupdf
 from reportlab.lib.colors import HexColor as col
 
 from layout import Layout, span
-from publication import ROOT
+from publication import ROOT, REPOSITORY, THEOREM_NAME
 
 path = ROOT / "figures" / "Threshold_Tweet.pdf"
-W, H = 900, 738
+W, H = 900, 800
 doc = Layout(
     path,
-    "One threshold for synchronization and correlation rounding",
+    THEOREM_NAME,
     "OpenAI",
     pages=1,
     size=(W, H),
@@ -33,7 +33,7 @@ R = 860
 def put(x, yt, s, f, sz, color, align=0, maxwid=820):
     w = span(s, f, sz)
     if w > maxwid:
-        print('WIDE', s, w)
+        raise ValueError(f"Text too wide ({w:.1f} > {maxwid}): {s}")
     txt(x, yt, s, f, sz, color, align)
 
 
@@ -56,20 +56,39 @@ def hand(x, v):
     C.setLineCap(0)
 
 rect(0, 0, W, H, navy)
-put(40, 37, 'PROPOSED THEOREM', 'bold', 15.8, mint)
-put(860, 37, '17 DECEMBER 2026', 'bold', 15.6, quiet, 1)
-line(L, 54, R, 54, rule, 1)
-put(450, 106, 'From oscillators to correlation matrices', 'title', 45.5, cream, 0.5)
-doc.y = 125
-math('\\mu_c = 0.692907706369586\\ldots', 55, color=mint)
-put(450, 213, 'Both guarantees hold when every vertex connects to at least this fraction', 'sans', 21, cream, 0.5)
-put(450, 240, 'of the others. No smaller fraction works for every graph.', 'sans', 21, cream, 0.5)
-line(L, 263, R, 263, rule, 1)
-line(450, 284, 450, 539, rule, 1)
+# The verified classification and the numerical corollary have different inputs.
+C.setLineCap(1)
+line(41, 29, 46, 34, mint, 2.8)
+line(46, 34, 56, 22, mint, 2.8)
+C.setLineCap(0)
+put(67, 34, 'CLASSIFICATION VERIFIED IN LEAN 4', 'bold', 15.8, mint)
+repo_label = REPOSITORY.removeprefix('https://')
+put(R, 34, repo_label, 'bold', 16.3, quiet, 1)
+C.linkURL(REPOSITORY, (R - span(repo_label, 'bold', 16.3), H - 40, R, H - 18), thickness=0)
+line(L, 51, R, 51, rule, 1)
+put(450, 110, THEOREM_NAME, 'title', 52, cream, 0.5)
+put(450, 151, 'For (δ + 1)/n ≥ 11/16, each strict local minimum of the Kuramoto energy', 'sans', 22, cream, .5)
+put(450, 180, 'up to symmetry gives exactly 2ⁿ⁻¹ attractors. Every attractor arises this way.', 'sans', 22, cream, .5)
+
+rect(0, 205, W, 114, surface)
+line(450, 224, 450, 300, rule, 1)
+doc.y = 221
+math(r'x_{ij}=s_i s_j\cos\left(\frac{\theta_i-\theta_j}{2}\right)', 33, x=237, color=mint)
+mid(237, 301, 'Phase angles θᵢ and signs sᵢ = ±1', 17.7, quiet)
+mid(662, 243, 'Each attractor has a unique', 21.5)
+mid(662, 270, 'correlation matrix completion', 21.5)
+mid(662, 297, 'of rank at most two.', 21.5, mint, 'bold')
+
+put(450, 355, 'SHARP DEGREE THRESHOLD   /   COROLLARY USING O’KEEFFE’S BOUNDS', 'bold', 16, quiet, .5)
+doc.y = 368
+math(r'\mu_* = 0.692907706369586\ldots', 52, color=mint)
+put(450, 447, 'When every vertex connects to at least this fraction of the others, both guarantees hold.', 'sans', 20.2, cream, .5)
+line(L, 468, R, 468, rule, 1)
+line(450, 489, 450, 732, rule, 1)
 left, right = (237, 662)
-mid(left, 304, 'Kuramoto oscillators', 26, mint, 'bold')
-mid(right, 304, 'Correlation rounding', 26, mint, 'bold')
-nodes = [(left - 65, 351), (left + 65, 351), (left - 65, 426), (left + 65, 426)]
+mid(left, 502, 'Kuramoto oscillators', 26, mint, 'bold')
+mid(right, 502, 'Correlation rounding', 26, mint, 'bold')
+nodes = [(left - 65, 549), (left + 65, 549), (left - 65, 624), (left + 65, 624)]
 for i, (x1, y1) in enumerate(nodes):
     for x2, y2 in nodes[i + 1:]:
         line(x1, y1, x2, y2, '#547C8A', 1.75)
@@ -78,29 +97,27 @@ for j, (x1, y1) in enumerate(nodes):
     mid(x1 + (-46 if j % 2 == 0 else 46), y1 + 6, 'ABCD'[j], 17.2, quiet, 'bold')
 xc = right + 9
 for i, lbl in enumerate('ABCD'):
-    mid(xc + (i - 1.5) * 52, 331, lbl, 15.7, quiet, 'bold')
-    mid(xc - 122, 357 + i * 30, lbl, 15.7, quiet, 'bold')
+    mid(xc + (i - 1.5) * 52, 529, lbl, 15.7, quiet, 'bold')
+    mid(xc - 122, 555 + i * 30, lbl, 15.7, quiet, 'bold')
     for j in range(4):
         one = (i < 2) == (j < 2)
         x = xc + (j - 1.5) * 52
-        t = 351 + 30 * i
+        t = 549 + 30 * i
         rect(x - 25, t - 14, 50, 28, '#194B50' if one else '#473D40')
         mid(x, t + 6.4, '+1' if one else '−1', 18.4, mint if one else peach, 'bold')
-mid(left, 486, 'At every local energy minimum,', 20.8)
-mid(left, 513, 'the oscillators all share', 20.8)
-mid(left, 540, 'the same phase.', 20.8)
-mid(right, 486, 'At every attracting fixed point,', 20.8)
-mid(right, 513, 'correlations are +1 within groups', 20.8)
-mid(right, 540, 'and −1 across groups.', 20.8)
-rect(0, 562, 900, 125, surface)
-put(40, 595, 'WHY THE THRESHOLDS MATCH', 'bold', 15.6, mint)
-put(40, 628, 'Every attractor has a unique correlation', 'sans', 20.2, cream, 0, 406)
-put(40, 656, 'matrix completion of rank at most two.', 'sans', 20.2, cream, 0, 406)
-doc.y = 587
-math('x_{ij}=s_i s_j\\cos\\left(\\frac{\\theta_i-\\theta_j}{2}\\right)', 32, after=5, x=660, color=cream)
-mid(660, 661, 'Phase angles θᵢ and signs sᵢ = ±1', 17.9, quiet)
-put(40, 719, 'K. P. O’Keeffe  ·  arXiv:2610.21271 and 2612.25900', 'sans', 15.4, quiet, 0, 452)
-put(860, 719, 'Method  ·  Iterated linear optimization on graph elliptopes', 'sans', 15.2, quiet, 1, 395)
+mid(left, 684, 'At every local energy minimum,', 20.8)
+mid(left, 711, 'all oscillators share', 20.8)
+mid(left, 738, 'the same phase.', 20.8)
+mid(right, 684, 'At every attracting fixed point,', 20.8)
+mid(right, 711, 'correlations are +1 within groups', 20.8)
+mid(right, 738, 'and −1 across groups.', 20.8)
+line(L, 753, R, 753, rule, 1)
+put(L, 782, 'n vertices   ·   δ minimum degree', 'sans', 16.5, quiet)
+citation = 'K. P. O’Keeffe   ·   arXiv:2610.21271 and 2612.25900'
+put(R, 782, citation, 'sans', 16.5, quiet, 1)
+for ref, rest in [('2610.21271', ' and 2612.25900'), ('2612.25900', '')]:
+    end = R - span(rest, 'sans', 16.5)
+    C.linkURL('https://arxiv.org/abs/' + ref, (end - span(ref, 'sans', 16.5), H - 787, end, H - 766), thickness=0)
 C.showPage()
 C.save()
 
