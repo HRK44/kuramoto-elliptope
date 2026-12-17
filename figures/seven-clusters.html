@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seven clusters at the Kuramoto threshold</title>
+<style>
+:root { --font-size-base: 18px; --foreground: #132e42; --viz-series-1: #007365;
+        --viz-series-2: #bf5119; --border: #99abae; }
+* { box-sizing: border-box }
+body { margin: 0; background:#f3f7f8; color:var(--foreground); font: 18px/1.52 system-ui, sans-serif }
+main { width: min(100%,960px); margin: 5vh auto; padding: clamp(16px,4vw,48px); background: white }
+h3 { font: normal clamp(27px,4.4vw,44px)/1.08 Georgia, serif; margin: 0 0 12px; }
+.text-small, footer { font-size: 15px }
+.text-muted,footer { color:#425466 }
+.km-layout { margin: 26px auto }
+button { border-radius: 50%; width:45px; height:45px; background:white; border:1.2px solid #538881;
+         font: 600 16px/1.1 system-ui,sans-serif; color:var(--foreground); cursor:pointer; padding:1px }
+button[aria-pressed="true"] { background:var(--viz-series-1); color:white }
+button:hover, button:focus-visible { box-shadow: 0 0 0 3px #87d1c8 }
+.tabular-nums { font-variant-numeric: tabular-nums; color:var(--viz-series-1) }
+footer { border-top:1px solid #cadae0; padding-top:16px; margin-top:24px }
+a { color:#006b60 }
+#seven-km .km-title { padding-right:0 !important }
+@media (max-width:650px) { main {margin:0 auto} body{font-size:16px} button{width:36px;height:36px;font-size:14px} }
+</style>
+</head>
+<body>
+<main>
+<div id="seven-km">
+  <style>
+    #seven-km { --gap-k:var(--font-size-base); container-type:inline-size; }
+    #seven-km .km-layout {display:grid; grid-template-columns:minmax(265px,1fr) minmax(240px,1fr); gap:calc(.8 * var(--gap-k)); align-items:center}
+    #seven-km .km-wheel {position:relative; width:100%; max-width:354px; aspect-ratio:1; margin:auto}
+    #seven-km .km-ring {position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+    #seven-km .km-pin {position:absolute; width:max-content; transform:translate(-50%,-50%)}
+    #seven-km .km-info {display:grid; gap:var(--gap-k)}
+    #seven-km .km-breakdown {display:flex; gap:3px}
+    #seven-km .km-slice {display:grid; gap:calc(.25 * var(--gap-k)); min-width:0; text-align:center}
+    #seven-km .km-strip {height:calc(1.15 * var(--gap-k)); background:color-mix(in srgb, var(--foreground) 10%, transparent)}
+    #seven-km .km-strip div {height:100%}
+    #seven-km .km-key {display:flex; gap:calc(.6 * var(--gap-k)); flex-wrap:wrap; align-items:center}
+    #seven-km .km-key span {display:inline-flex; gap:6px; align-items:center}
+    #seven-km .km-line {display:inline-block; width:21px; border-top:2px solid var(--viz-series-1)}
+    #seven-km .km-line.km-part {border-top:2px dashed var(--viz-series-2)}
+    #seven-km .km-results {display:flex; justify-content:space-between; flex-wrap:wrap; align-items:baseline; gap:4px}
+    #seven-km .km-results output {font-weight:500}
+    #seven-km .km-title {padding-right:78px}
+    #seven-km .km-title div {margin-top:calc(.25 * var(--gap-k))}
+    @container (max-width: 549px) {
+      #seven-km .km-layout {grid-template-columns:minmax(0,1fr)}
+      #seven-km .km-wheel {max-width:294px}
+      #seven-km .km-info {gap:calc(.65 * var(--gap-k))}
+    }
+  </style>
+  <div class="km-title">
+    <h3>Seven clusters at the threshold</h3>
+    <div class="text-small text-muted">Limiting link densities · Phase separations exaggerated</div>
+  </div>
+  <div class="km-layout">
+    <div class="km-wheel" role="group" aria-label="Select a phase cluster to highlight its connections">
+      <svg class="km-ring" role="img" aria-label="Three split groups at the right, top and left of the phase circle and a single unsplit group at the bottom"></svg>
+    </div>
+    <div class="km-info">
+      <div class="km-results" aria-live="polite">
+        <span class="km-name"></span>
+        <output class="tabular-nums"></output>
+      </div>
+      <div class="km-breakdown" role="img"></div>
+      <div class="km-key text-small">
+        <span><i class="km-line" aria-hidden="true"></i>All links</span>
+        <span><i class="km-line km-part" aria-hidden="true"></i>65.06% of links</span>
+        <span class="text-muted">Blank = no links</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById('seven-km');
+      const wheel=root.querySelector('.km-wheel'), svg=root.querySelector('.km-ring');
+      const parts=root.querySelector('.km-breakdown');
+      const q=0.6505691669447988, w=Math.sqrt(q*q+6*q+1)/(1+q);
+      const labels=['A−','A+','B−','B+','C−','C+','W'];
+      const s=0.273, h=Math.PI/2, angles=[-s,s,h-w*s,h+w*s,2*h-s,2*h+s,3*h];
+      const masses=[1,1,1,1,1,1,1+q];
+      const links=[[1,1,1,q,0,0,1],[1,1,q,1,0,0,1],[1,q,1,1,1,q,0],[q,1,1,1,q,1,0],[0,0,1,q,1,1,1],[0,0,q,1,1,1,1],[1,1,0,0,1,1,1]];
+      let active=2;
+      const nodes=labels.map((label,i)=>{
+        const pin=document.createElement('div'), b=document.createElement('button');
+        pin.className='km-pin';
+        b.type='button'; b.className='btn'; b.textContent=label;
+        b.setAttribute('aria-label','Connections of cluster '+label);
+        b.addEventListener('click',()=>{active=i; draw()});
+        pin.append(b); wheel.append(pin);
+        return {pin,b};
+      });
+      function mark(name,attrs){
+        const el=document.createElementNS('http://www.w3.org/2000/svg',name);
+        Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
+        svg.append(el);
+      }
+      function draw(){
+        const d=wheel.getBoundingClientRect().width;
+        if(!d) return;
+        const c=d/2, r=c-4-Math.max(...nodes.map(n=>Math.max(n.b.offsetWidth,n.b.offsetHeight)))/2;
+        const xy=angles.map(a=>[c+r*Math.cos(a),c-r*Math.sin(a)]);
+        svg.setAttribute('viewBox',[0,0,d,d].join(' '));
+        svg.replaceChildren();
+        mark('circle',{cx:c,cy:c,r,fill:'none',stroke:'var(--border)','stroke-width':1.3});
+        const lineColor=v=>v===1?'var(--viz-series-1)':'var(--viz-series-2)';
+        for(const focus of [false,true]){
+          for(let i=0;i<7;i++) for(let j=i+1;j<7;j++){
+            const v=links[i][j];
+            if(!v || (i===active || j===active)!==focus) continue;
+            const [x1,y1]=xy[i], [x2,y2]=xy[j];
+            mark('line',{x1,y1,x2,y2,stroke:focus?lineColor(v):'var(--foreground)','stroke-width':focus?2.5:1.15,'stroke-dasharray':v===1?'none':'5 4',opacity:focus?1:.13});
+          }
+        }
+        parts.replaceChildren();
+        let fraction=0;
+        const summary=[];
+        nodes.forEach(({pin,b},i)=>{
+          const [x,y]=xy[i];
+          pin.style.left=x+'px'; pin.style.top=y+'px';
+          b.setAttribute('aria-pressed',i===active?'true':'false');
+          const v=links[active][i], label=labels[i];
+          fraction+=v*masses[i]/(7+q);
+          const slice=document.createElement('div'), strip=document.createElement('div'), ink=document.createElement('div'), caption=document.createElement('span');
+          slice.className='km-slice'; slice.style.flex=masses[i]+' 1 0';
+          strip.className='km-strip'; ink.style.width=v*100+'%'; ink.style.background=lineColor(v);
+          caption.textContent=label; caption.className='text-small';
+          strip.append(ink); slice.append(strip,caption); parts.append(slice);
+          summary.push(label+' '+(100*v).toFixed(2)+'%');
+        });
+        parts.setAttribute('aria-label','Share connected within each group, segment widths proportional to cluster size. '+summary.join(', '));
+        root.querySelector('.km-name').textContent='Connected share for '+labels[active];
+        root.querySelector('output').textContent=(fraction*100).toFixed(8)+'%';
+      }
+      new ResizeObserver(draw).observe(wheel);
+      draw();
+    })();
+  </script>
+</div>
+
+<p>Select a cluster to see which groups it connects to. Each bar’s width represents the group’s size. Its filled fraction represents the density of links to that group.</p>
+<p>Six split clusters have limiting connected share (4 + 2q)/(7 + q). The unsplit cluster W has share (5 + q)/(7 + q). The minimum of the seven shares gives the threshold in the limit.</p>
+<footer>Illustration of the limiting construction in K. P. O’Keeffe, <a href="https://arxiv.org/html/2610.21271v2">Beyond 11/16</a>. Angles are schematic. The rounded numbers illustrate the construction only. The exact arithmetic is in <a href="../checks/threshold.py">threshold.py</a>.</footer>
+</main>
+</body>
+</html>
