@@ -1,9 +1,18 @@
 PYTHON ?= python3
 LEAN ?= lean
+LAKE ?= lake
 
-.PHONY: check lean-check python-check extras render
+.PHONY: check cache verify lean-check python-check extras render
 
 check: lean-check python-check
+
+# Request only the mathlib modules used by the proof and their dependencies.
+cache:
+	$(LAKE) exe cache get $$(sed -n 's/^import \(Mathlib\..*\)/\1/p' Elliptope/*.lean | sort -u)
+
+verify:
+	$(LAKE) build
+	$(LAKE) env lean -DwarningAsError=true --run checks/Replay.lean
 
 lean-check:
 	$(LEAN) -DwarningAsError=true lean/RankCertificates.lean
